@@ -1,0 +1,38 @@
+---
+- name: Install and start Apache HTTPD
+  hosts: all
+  tasks:
+    - name: Configuration firewall
+      ansible.posix.firewalld:
+        service: http
+        permanent: false
+        immediate: false
+        state: disabled
+
+    - name: firewalld is stopped
+      ansible.builtin.service:
+        name: firewalld
+        state: stopped
+        enabled: false
+  
+    - name: httpd is stopped
+      ansible.builtin.service:
+          name: httpd
+          state: stopped
+          enabled: false
+
+    - name: Correct index.html is absent
+      ansible.builtin.file:
+        path: /var/www/html/index.html
+        state: absent
+
+    - name: httpd package is absent
+      ansible.builtin.yum:
+        name: httpd
+        state: absent
+
+
+  
+
+
+

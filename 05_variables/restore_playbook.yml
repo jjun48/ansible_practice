@@ -1,0 +1,46 @@
+---
+- name: Restore_playbook.yml
+  hosts: all
+  vars:
+    pkg_http_web: httpd
+    pkg_https_web: mod_ssl
+    pkg_fw: firewalld
+    pkg_python: python3-PyMySQL
+    basedir: /var/www/html
+    indexfile: "{{ basedir }}/index.html"
+    svc_web: httpd
+    svc_fw: firewalld
+    fw_80: http
+    fw_443: https
+  tasks:
+    - name: 1) 방화벽 등록 - {{ fw_80 }}, {{ fw_443 }}
+      ansible.posix.firewalld:
+        service: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: disabled
+      loop:
+        - "{{ fw_80 }}"
+        - "{{ fw_443 }}"
+
+    - name: 2) 서비스 종료 - {{ svc_web}}, {{ svc_fw }}
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        state: stopped
+        enabled: false
+      loop:
+        - "{{ svc_web }}"
+        - "{{ svc_fw }}"
+
+    - name: 3) 설정 삭제 - {{ indexfile }}
+      ansible.builtin.file:
+        path: "{{ indexfile }}"
+        state: absent
+
+    - name: 4) 패키지 제거 - {{ pkg_http_web }}, {{ pkg_https_web }}, {{ pkg_python }}
+      ansible.builtin.dnf:
+        name:
+          - "{{ pkg_http_web }}"
+          - "{{ pkg_https_web }}"
+          - "{{ pkg_python }}"
+        state: absent
